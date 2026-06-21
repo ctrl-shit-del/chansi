@@ -1,0 +1,479 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+
+<world name="chansi_hospital">
+  <plugin
+  filename="gz-sim-sensors-system"
+  name="gz::sim::systems::Sensors"/>
+
+  <plugin
+    filename="gz-sim-physics-system"
+    name="gz::sim::systems::Physics"/>
+
+  <plugin
+    filename="gz-sim-scene-broadcaster-system"
+    name="gz::sim::systems::SceneBroadcaster"/>
+
+  <light name="sun" type="directional">
+    <cast_shadows>true</cast_shadows>
+  </light>
+
+  <!-- FLOOR -->
+  <model name="floor">
+    <static>true</static>
+    <link name="link">
+
+      <collision name="collision">
+        <geometry>
+          <box>
+            <size>40 30 0.1</size>
+          </box>
+        </geometry>
+      </collision>
+
+      <visual name="visual">
+        <geometry>
+          <box>
+            <size>40 30 0.1</size>
+          </box>
+        </geometry>
+      </visual>
+
+    </link>
+  </model>
+
+  <!-- NORTH WALL -->
+  <model name="north_wall">
+    <static>true</static>
+    <pose>0 15 1 0 0 0</pose>
+    <link name="link">
+      <collision name="collision">
+        <geometry>
+          <box>
+            <size>40 0.2 2</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="visual">
+        <geometry>
+          <box>
+            <size>40 0.2 2</size>
+          </box>
+        </geometry>
+      </visual>
+    </link>
+  </model>
+
+  <!-- SOUTH WALL -->
+  <model name="south_wall">
+    <static>true</static>
+    <pose>0 -15 1 0 0 0</pose>
+    <link name="link">
+      <collision name="collision">
+        <geometry>
+          <box>
+            <size>40 0.2 2</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="visual">
+        <geometry>
+          <box>
+            <size>40 0.2 2</size>
+          </box>
+        </geometry>
+      </visual>
+    </link>
+  </model>
+
+  <!-- EAST WALL -->
+  <model name="east_wall">
+    <static>true</static>
+    <pose>20 0 1 0 0 0</pose>
+    <link name="link">
+      <collision name="collision">
+        <geometry>
+          <box>
+            <size>0.2 30 2</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="visual">
+        <geometry>
+          <box>
+            <size>0.2 30 2</size>
+          </box>
+        </geometry>
+      </visual>
+    </link>
+  </model>
+
+  <!-- WEST WALL -->
+  <model name="west_wall">
+    <static>true</static>
+    <pose>-20 0 1 0 0 0</pose>
+    <link name="link">
+      <collision name="collision">
+        <geometry>
+          <box>
+            <size>0.2 30 2</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="visual">
+        <geometry>
+          <box>
+            <size>0.2 30 2</size>
+          </box>
+        </geometry>
+      </visual>
+    </link>
+  </model>
+
+  <!-- CENTRAL CORRIDOR WALL LEFT -->
+  <!-- LEFT CORRIDOR WALL SEGMENT 1 -->
+<model name="corridor_left_top">
+  <static>true</static>
+  <pose>-5 11.25 1 0 0 0</pose>
+  <link name="link">
+    <collision name="collision">
+      <geometry><box><size>0.2 7.5 2</size></box></geometry>
+    </collision>
+    <visual name="visual">
+      <geometry><box><size>0.2 7.5 2</size></box></geometry>
+    </visual>
+  </link>
+</model>
+
+<!-- LEFT CORRIDOR WALL SEGMENT 2 -->
+<model name="corridor_left_mid">
+  <static>true</static>
+  <pose>-5 3.75 1 0 0 0</pose>
+  <link name="link">
+    <collision name="collision">
+      <geometry><box><size>0.2 4.5 2</size></box></geometry>
+    </collision>
+    <visual name="visual">
+      <geometry><box><size>0.2 4.5 2</size></box></geometry>
+    </visual>
+  </link>
+</model>
+
+<!-- LEFT CORRIDOR WALL SEGMENT 3 -->
+<model name="corridor_left_lower">
+  <static>true</static>
+  <pose>-5 -3.75 1 0 0 0</pose>
+  <link name="link">
+    <collision name="collision">
+      <geometry><box><size>0.2 4.5 2</size></box></geometry>
+    </collision>
+    <visual name="visual">
+      <geometry><box><size>0.2 4.5 2</size></box></geometry>
+    </visual>
+  </link>
+</model>
+
+<!-- LEFT CORRIDOR WALL SEGMENT 4 -->
+<model name="corridor_left_bottom">
+  <static>true</static>
+  <pose>-5 -11.25 1 0 0 0</pose>
+  <link name="link">
+    <collision name="collision">
+      <geometry><box><size>0.2 7.5 2</size></box></geometry>
+    </collision>
+    <visual name="visual">
+      <geometry><box><size>0.2 7.5 2</size></box></geometry>
+    </visual>
+  </link>
+</model>
+
+  <!-- CENTRAL CORRIDOR WALL RIGHT -->
+  <!-- RIGHT CORRIDOR WALL SEGMENT 1 -->
+<model name="corridor_right_top">
+  <static>true</static>
+  <pose>5 11.25 1 0 0 0</pose>
+  <link name="link">
+    <collision name="collision">
+      <geometry><box><size>0.2 7.5 2</size></box></geometry>
+    </collision>
+    <visual name="visual">
+      <geometry><box><size>0.2 7.5 2</size></box></geometry>
+    </visual>
+  </link>
+</model>
+
+<model name="corridor_right_mid">
+  <static>true</static>
+  <pose>5 3.75 1 0 0 0</pose>
+  <link name="link">
+    <collision name="collision">
+      <geometry><box><size>0.2 4.5 2</size></box></geometry>
+    </collision>
+    <visual name="visual">
+      <geometry><box><size>0.2 4.5 2</size></box></geometry>
+    </visual>
+  </link>
+</model>
+
+<model name="corridor_right_lower">
+  <static>true</static>
+  <pose>5 -3.75 1 0 0 0</pose>
+  <link name="link">
+    <collision name="collision">
+      <geometry><box><size>0.2 4.5 2</size></box></geometry>
+    </collision>
+    <visual name="visual">
+      <geometry><box><size>0.2 4.5 2</size></box></geometry>
+    </visual>
+  </link>
+</model>
+
+<model name="corridor_right_bottom">
+  <static>true</static>
+  <pose>5 -11.25 1 0 0 0</pose>
+  <link name="link">
+    <collision name="collision">
+      <geometry><box><size>0.2 7.5 2</size></box></geometry>
+    </collision>
+    <visual name="visual">
+      <geometry><box><size>0.2 7.5 2</size></box></geometry>
+    </visual>
+  </link>
+</model>
+<model name="divider_1">
+  <static>true</static>
+  <pose>0 7.5 1 0 0 0</pose>
+  <link name="link">
+    <collision name="collision">
+      <geometry>
+        <box>
+          <size>40 0.2 2</size>
+        </box>
+      </geometry>
+    </collision>
+    <visual name="visual">
+      <geometry>
+        <box>
+          <size>40 0.2 2</size>
+        </box>
+      </geometry>
+    </visual>
+  </link>
+</model>
+<model name="divider_2">
+  <static>true</static>
+  <pose>0 0 1 0 0 0</pose>
+  <link name="link">
+    <collision name="collision">
+      <geometry>
+        <box>
+          <size>40 0.2 2</size>
+        </box>
+      </geometry>
+    </collision>
+    <visual name="visual">
+      <geometry>
+        <box>
+          <size>40 0.2 2</size>
+        </box>
+      </geometry>
+    </visual>
+  </link>
+</model>
+<model name="divider_3">
+  <static>true</static>
+  <pose>0 -7.5 1 0 0 0</pose>
+  <link name="link">
+    <collision name="collision">
+      <geometry>
+        <box>
+          <size>40 0.2 2</size>
+        </box>
+      </geometry>
+    </collision>
+    <visual name="visual">
+      <geometry>
+        <box>
+          <size>40 0.2 2</size>
+        </box>
+      </geometry>
+    </visual>
+  </link>
+</model>
+<model name="icu_bed">
+  <static>true</static>
+  <pose>-12 11 0.4 0 0 0</pose>
+
+  <link name="link">
+
+    <collision name="collision">
+      <geometry>
+        <box>
+          <size>2 1 0.8</size>
+        </box>
+      </geometry>
+    </collision>
+
+    <visual name="visual">
+      <geometry>
+        <box>
+          <size>2 1 0.8</size>
+        </box>
+      </geometry>
+    </visual>
+
+  </link>
+</model>
+  <!-- ICU BED 2 -->
+  <model name="icu_bed_2">
+    <static>true</static>
+    <pose>-15 11 0.4 0 0 0</pose>
+    <link name="link">
+      <collision name="collision">
+        <geometry><box><size>2 1 0.8</size></box></geometry>
+      </collision>
+      <visual name="visual">
+        <geometry><box><size>2 1 0.8</size></box></geometry>
+      </visual>
+    </link>
+  </model>
+
+  <!-- PATIENT ROOM 1 BED -->
+  <model name="room1_bed">
+    <static>true</static>
+    <pose>12 11 0.4 0 0 0</pose>
+    <link name="link">
+      <collision name="collision">
+        <geometry><box><size>2 1 0.8</size></box></geometry>
+      </collision>
+      <visual name="visual">
+        <geometry><box><size>2 1 0.8</size></box></geometry>
+      </visual>
+    </link>
+  </model>
+
+  <!-- PATIENT ROOM 2 BED -->
+  <model name="room2_bed">
+    <static>true</static>
+    <pose>-12 -4 0.4 0 0 0</pose>
+    <link name="link">
+      <collision name="collision">
+        <geometry><box><size>2 1 0.8</size></box></geometry>
+      </collision>
+      <visual name="visual">
+        <geometry><box><size>2 1 0.8</size></box></geometry>
+      </visual>
+    </link>
+  </model>
+
+  <!-- PATIENT ROOM 3 BED -->
+  <model name="room3_bed">
+    <static>true</static>
+    <pose>12 -4 0.4 0 0 0</pose>
+    <link name="link">
+      <collision name="collision">
+        <geometry><box><size>2 1 0.8</size></box></geometry>
+      </collision>
+      <visual name="visual">
+        <geometry><box><size>2 1 0.8</size></box></geometry>
+      </visual>
+    </link>
+  </model>
+
+  <!-- ISOLATION BED -->
+  <model name="isolation_bed">
+    <static>true</static>
+    <pose>-12 -12 0.4 0 0 0</pose>
+    <link name="link">
+      <collision name="collision">
+        <geometry><box><size>2 1 0.8</size></box></geometry>
+      </collision>
+      <visual name="visual">
+        <geometry><box><size>2 1 0.8</size></box></geometry>
+      </visual>
+    </link>
+  </model>
+
+  <!-- NURSE STATION DESK -->
+  <model name="nurse_desk">
+    <static>true</static>
+    <pose>-12 3 0.5 0 0 0</pose>
+    <link name="link">
+      <collision name="collision">
+        <geometry><box><size>3 1 1</size></box></geometry>
+      </collision>
+      <visual name="visual">
+        <geometry><box><size>3 1 1</size></box></geometry>
+      </visual>
+    </link>
+  </model>
+
+  <!-- PHARMACY RACK 1 -->
+  <model name="pharmacy_rack_1">
+    <static>true</static>
+    <pose>12 3 1 0 0 0</pose>
+    <link name="link">
+      <collision name="collision">
+        <geometry><box><size>1 0.5 2</size></box></geometry>
+      </collision>
+      <visual name="visual">
+        <geometry><box><size>1 0.5 2</size></box></geometry>
+      </visual>
+    </link>
+  </model>
+
+  <!-- PHARMACY RACK 2 -->
+  <model name="pharmacy_rack_2">
+    <static>true</static>
+    <pose>14 3 1 0 0 0</pose>
+    <link name="link">
+      <collision name="collision">
+        <geometry><box><size>1 0.5 2</size></box></geometry>
+      </collision>
+      <visual name="visual">
+        <geometry><box><size>1 0.5 2</size></box></geometry>
+      </visual>
+    </link>
+  </model>
+
+  <!-- PHARMACY RACK 3 -->
+  <model name="pharmacy_rack_3">
+    <static>true</static>
+    <pose>16 3 1 0 0 0</pose>
+    <link name="link">
+      <collision name="collision">
+        <geometry><box><size>1 0.5 2</size></box></geometry>
+      </collision>
+      <visual name="visual">
+        <geometry><box><size>1 0.5 2</size></box></geometry>
+      </visual>
+    </link>
+  </model>
+
+  <!-- CHARGING DOCK -->
+  <model name="charging_dock">
+  <static>true</static>
+  <pose>-8 3 0.1 0 0 0</pose>
+  <link name="link">
+    <collision name="collision">
+      <geometry>
+        <box><size>2 2 0.2</size></box>
+      </geometry>
+    </collision>
+    <visual name="visual">
+      <geometry>
+        <box><size>2 2 0.2</size></box>
+      </geometry>
+    </visual>
+  </link>
+</model>
+
+<!-- CHANSI ROBOT -->
+<include>
+  <uri>file:///run/media/mystic/ROS2/chansi/src/chansi_description/models/chansi</uri>
+  <name>chansi_test</name>
+</include>
+
+</world>
+</sdf>
+
