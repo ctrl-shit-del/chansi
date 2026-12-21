@@ -1,0 +1,177 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Help Height: 0
+    Property Tree Widget:
+      Expanded: ~
+    Tree Height: 420
+  - Class: rviz_common/Tool Properties
+    Name: Tool Properties
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Map
+      Name: Hospital map
+      Enabled: true
+      Topic:
+        Value: /map
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Color Scheme: map
+      Alpha: 0.85
+      Draw Behind: true
+    - Class: rviz_default_plugins/Map
+      Name: UV-C dose
+      Enabled: true
+      Topic:
+        Value: /chansi/uvc/dose
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Color Scheme: costmap
+      Alpha: 0.55
+      Draw Behind: false
+    - Class: rviz_default_plugins/Map
+      Name: Global costmap
+      Enabled: false
+      Topic:
+        Value: /global_costmap/costmap
+        Depth: 1
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Color Scheme: costmap
+      Alpha: 0.4
+    - Class: rviz_default_plugins/Map
+      Name: Local costmap
+      Enabled: true
+      Topic:
+        Value: /local_costmap/costmap
+        Depth: 1
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Color Scheme: costmap
+      Alpha: 0.35
+    - Class: rviz_default_plugins/RobotModel
+      Name: CHANSI
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Visual Enabled: true
+      Collision Enabled: false
+    - Class: rviz_default_plugins/LaserScan
+      Name: RPLIDAR A3
+      Enabled: true
+      Topic:
+        Value: /scan
+        Depth: 5
+        Durability Policy: Volatile
+        Reliability Policy: Best Effort
+        History Policy: Keep Last
+      Style: Flat Squares
+      Size (m): 0.05
+      Color Transformer: FlatColor
+      Color: 0; 255; 255
+      Alpha: 0.9
+    - Class: rviz_default_plugins/Path
+      Name: Global plan
+      Enabled: true
+      Topic:
+        Value: /plan
+        Depth: 1
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Color: 245; 160; 190
+      Line Style: Billboards
+      Line Width: 0.05
+    - Class: rviz_default_plugins/MarkerArray
+      Name: CHANSI HUD
+      Enabled: true
+      Topic:
+        Value: /chansi/hud
+        Depth: 5
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+    - Class: rviz_2d_overlay_plugins/TextOverlay
+      Name: CHANSI status
+      Enabled: true
+      Topic:
+        Value: /chansi/status_panel
+        Depth: 5
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+    - Class: rviz_default_plugins/Image
+      Name: RealSense RGB
+      Enabled: true
+      Topic:
+        Value: /camera/image
+        Depth: 1
+        Durability Policy: Volatile
+        Reliability Policy: Best Effort
+        History Policy: Keep Last
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: false
+  Enabled: true
+  Global Options:
+    Background Color: 28; 30; 38
+    Fixed Frame: map
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/SetInitialPose
+      Topic:
+        Value: /initialpose
+    - Class: rviz_default_plugins/SetGoal
+      Topic:
+        Value: /goal_pose
+  Value: true
+  Views:
+    Current:
+      # Orbit looking straight down: TopDownOrtho flickers between zoom levels in Lyrical's RViz
+      Class: rviz_default_plugins/Orbit
+      Name: Hospital overview
+      Target Frame: map
+      Distance: 30
+      Pitch: 1.5698
+      Yaw: 4.712389
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0
+      Near Clip Distance: 0.01
+      Value: Orbit (rviz_default_plugins)
+    Saved:
+      - Class: rviz_default_plugins/ThirdPersonFollower
+        Name: Follow CHANSI
+        Target Frame: base_link
+        Distance: 3.2
+        Pitch: 0.55
+        Yaw: 3.6
+        Focal Point:
+          X: 0
+          Y: 0
+          Z: 0.3
+        Focal Shape Size: 0.05
+        Focal Shape Fixed Size: false
+        Near Clip Distance: 0.01
+        Value: ThirdPersonFollower (rviz_default_plugins)
+Window Geometry:
+  Width: 1600
+  Height: 950

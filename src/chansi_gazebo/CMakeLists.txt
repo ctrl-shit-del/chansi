@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.8)
+project(chansi_gazebo)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY worlds maps tools DESTINATION share/${PROJECT_NAME})
+ament_package()

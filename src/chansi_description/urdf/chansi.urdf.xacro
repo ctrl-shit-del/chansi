@@ -1,0 +1,480 @@
+<?xml version="1.0"?>
+<!--
+  CHANSI - Clinical Health Assistance Navigation & System Intelligence
+  Proof-of-concept scale: 29 x 29 x ~30 cm, three tiers (chassis / body / head).
+
+  Frames: base_link sits on the floor plane at the robot centre (x forward, y left, z up).
+  Gazebo Harmonic plugins are declared at the bottom (velocity control for the holonomic base,
+  odometry, joint states, joint controllers, detachable joint for the medicine cup).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="chansi">
+
+  <!-- ================= parameters ================= -->
+  <xacro:property name="PI" value="3.14159265"/>
+  <xacro:property name="L" value="0.29"/>            <!-- footprint length/width -->
+  <xacro:property name="wheel_r" value="0.05"/>      <!-- 100 mm mecanum -->
+  <xacro:property name="wheel_w" value="0.035"/>
+  <xacro:property name="wheel_x" value="0.095"/>
+  <xacro:property name="wheel_y" value="0.122"/>
+  <xacro:property name="chassis_z0" value="0.015"/>
+  <xacro:property name="chassis_h" value="0.105"/>
+  <xacro:property name="body_z0" value="0.12"/>
+  <xacro:property name="body_h" value="0.10"/>
+  <xacro:property name="neck_h" value="0.015"/>
+  <xacro:property name="head_h" value="0.075"/>
+  <!-- arm link lengths (shared with chansi_mission/arm_ik.py) -->
+  <xacro:property name="arm_l1" value="0.12"/>
+  <xacro:property name="arm_l2" value="0.10"/>
+  <xacro:property name="arm_l3" value="0.04"/>
+
+  <!-- ================= materials ================= -->
+  <material name="pink"><color rgba="0.95 0.72 0.78 1"/></material>
+  <material name="pink_dark"><color rgba="0.86 0.52 0.62 1"/></material>
+  <material name="white"><color rgba="0.97 0.97 0.97 1"/></material>
+  <material name="grey"><color rgba="0.55 0.56 0.6 1"/></material>
+  <material name="dark"><color rgba="0.12 0.12 0.14 1"/></material>
+  <material name="screen"><color rgba="0.05 0.18 0.22 1"/></material>
+  <material name="eye"><color rgba="0.35 0.95 1.0 1"/></material>
+  <material name="red"><color rgba="0.9 0.08 0.08 1"/></material>
+  <material name="yellow"><color rgba="0.98 0.82 0.1 1"/></material>
+  <material name="green"><color rgba="0.15 0.85 0.35 1"/></material>
+  <material name="uv"><color rgba="0.55 0.2 1.0 1"/></material>
+  <material name="roller"><color rgba="0.25 0.25 0.28 1"/></material>
+
+  <!-- ================= inertia helpers ================= -->
+  <xacro:macro name="box_inertia" params="m x y z">
+    <inertial><mass value="${m}"/>
+      <inertia ixx="${m*(y*y+z*z)/12}" iyy="${m*(x*x+z*z)/12}" izz="${m*(x*x+y*y)/12}" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </xacro:macro>
+  <xacro:macro name="cyl_inertia" params="m r h">
+    <inertial><mass value="${m}"/>
+      <inertia ixx="${m*(3*r*r+h*h)/12}" iyy="${m*(3*r*r+h*h)/12}" izz="${m*r*r/2}" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- ================= base / lower torso (mobility tier) ================= -->
+  <link name="base_link">
+    <xacro:box_inertia m="6.0" x="${L}" y="${L}" z="0.2"/>
+    <!-- the only floor contact: a frictionless skid box. Motion comes from the
+         VelocityControl system (holonomic), so wheel contact physics is not needed.
+         Leave collisions unnamed here and on tray_link: the URDF->SDF converter silently
+         drops mu1/mu2 for named collisions. -->
+    <collision>
+      <origin xyz="0 0 ${chassis_z0 + chassis_h/2}"/>
+      <geometry><box size="${L} ${L} ${chassis_h}"/></geometry>
+    </collision>
+    <visual name="chassis">
+      <origin xyz="0 0 ${chassis_z0 + chassis_h/2 + 0.01}"/>
+      <geometry><box size="${L - 0.02} ${2*(wheel_y - wheel_w/2) - 0.006} ${chassis_h - 0.02}"/></geometry>
+      <material name="pink_dark"/>
+    </visual>
+    <visual name="bumper_front">
+      <origin xyz="${L/2 - 0.012} 0 0.045"/>
+      <geometry><box size="0.024 ${L - 0.03} 0.03"/></geometry>
+      <material name="dark"/>
+    </visual>
+    <visual name="bumper_rear">
+      <origin xyz="${-L/2 + 0.012} 0 0.045"/>
+      <geometry><box size="0.024 ${L - 0.03} 0.03"/></geometry>
+      <material name="dark"/>
+    </visual>
+    <visual name="status_led">
+      <origin xyz="${L/2 - 0.009} 0 0.095"/>
+      <geometry><box size="0.004 0.16 0.008"/></geometry>
+      <material name="green"/>
+    </visual>
+    <!-- ventral UV-C array -->
+    <visual name="uvc_array">
+      <origin xyz="0 0 0.014"/>
+      <geometry><box size="0.20 0.16 0.004"/></geometry>
+      <material name="uv"/>
+    </visual>
+  </link>
+
+  <!-- ================= mecanum wheels (visual spin only) ================= -->
+  <xacro:macro name="roller" params="i">
+    <visual name="roller_${i}">
+      <origin xyz="${wheel_r*0.93*cos(i*PI/4)} 0 ${wheel_r*0.93*sin(i*PI/4)}" rpy="0 ${-i*PI/4} ${PI/4}"/>
+      <geometry><cylinder radius="0.008" length="${wheel_w*1.15}"/></geometry>
+      <material name="roller"/>
+    </visual>
+  </xacro:macro>
+  <xacro:macro name="wheel" params="name x y s">
+    <link name="wheel_${name}">
+      <xacro:cyl_inertia m="0.3" r="${wheel_r}" h="${wheel_w}"/>
+      <visual name="hub">
+        <origin rpy="${PI/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_r*0.8}" length="${wheel_w}"/></geometry>
+        <material name="grey"/>
+      </visual>
+      <visual name="cap">
+        <origin xyz="0 ${0.5*wheel_w*s} 0" rpy="${PI/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_r*0.45}" length="0.004"/></geometry>
+        <material name="pink"/>
+      </visual>
+      <xacro:roller i="0"/><xacro:roller i="1"/><xacro:roller i="2"/><xacro:roller i="3"/>
+      <xacro:roller i="4"/><xacro:roller i="5"/><xacro:roller i="6"/><xacro:roller i="7"/>
+    </link>
+    <joint name="wheel_${name}_joint" type="continuous">
+      <parent link="base_link"/><child link="wheel_${name}"/>
+      <origin xyz="${x} ${y} ${wheel_r}"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.0" friction="0.0"/>
+    </joint>
+  </xacro:macro>
+  <xacro:wheel name="fl" x="${wheel_x}" y="${wheel_y}" s="1"/>
+  <xacro:wheel name="fr" x="${wheel_x}" y="${-wheel_y}" s="-1"/>
+  <xacro:wheel name="rl" x="${-wheel_x}" y="${wheel_y}" s="1"/>
+  <xacro:wheel name="rr" x="${-wheel_x}" y="${-wheel_y}" s="-1"/>
+
+  <!-- ================= body tier (utility: drawer, arm, first-aid) ================= -->
+  <link name="body_link">
+    <xacro:box_inertia m="2.0" x="0.27" y="0.27" z="${body_h}"/>
+    <!-- body shell drawn as 4 slabs around the drawer cavity so the drawer can slide out -->
+    <visual name="shell_top">
+      <origin xyz="0 0 ${body_h - 0.01}"/>
+      <geometry><box size="0.27 0.27 0.02"/></geometry><material name="white"/>
+    </visual>
+    <visual name="shell_back">
+      <origin xyz="-0.075 0 ${body_h/2}"/>
+      <geometry><box size="0.12 0.27 ${body_h}"/></geometry><material name="white"/>
+    </visual>
+    <visual name="shell_left">
+      <origin xyz="0.06 0.11 ${body_h/2}"/>
+      <geometry><box size="0.15 0.05 ${body_h}"/></geometry><material name="white"/>
+    </visual>
+    <visual name="shell_right">
+      <origin xyz="0.06 -0.11 ${body_h/2}"/>
+      <geometry><box size="0.15 0.05 ${body_h}"/></geometry><material name="white"/>
+    </visual>
+    <visual name="shell_floor">
+      <origin xyz="0.06 0 0.005"/>
+      <geometry><box size="0.15 0.17 0.01"/></geometry><material name="white"/>
+    </visual>
+    <visual name="pink_band">
+      <origin xyz="0 0 ${body_h - 0.026}"/>
+      <geometry><box size="0.274 0.274 0.012"/></geometry><material name="pink"/>
+    </visual>
+    <!-- magnetic quick-release first-aid kit on the back -->
+    <visual name="first_aid_box">
+      <origin xyz="-0.147 0 ${body_h/2}"/>
+      <geometry><box size="0.025 0.15 0.075"/></geometry><material name="red"/>
+    </visual>
+    <visual name="first_aid_cross_v">
+      <origin xyz="-0.1605 0 ${body_h/2}"/>
+      <geometry><box size="0.002 0.018 0.055"/></geometry><material name="white"/>
+    </visual>
+    <visual name="first_aid_cross_h">
+      <origin xyz="-0.1605 0 ${body_h/2}"/>
+      <geometry><box size="0.002 0.055 0.018"/></geometry><material name="white"/>
+    </visual>
+    <!-- mushroom E-stop -->
+    <visual name="estop_ring">
+      <origin xyz="-0.10 -0.095 ${body_h + 0.004}"/>
+      <geometry><cylinder radius="0.02" length="0.008"/></geometry><material name="yellow"/>
+    </visual>
+    <visual name="estop_button">
+      <origin xyz="-0.10 -0.095 ${body_h + 0.015}"/>
+      <geometry><cylinder radius="0.014" length="0.014"/></geometry><material name="red"/>
+    </visual>
+  </link>
+  <joint name="body_joint" type="fixed">
+    <parent link="base_link"/><child link="body_link"/>
+    <origin xyz="0 0 ${body_z0}"/>
+  </joint>
+
+  <!-- motorised medication drawer (NEMA17 in the real robot). Has collisions so the cup rests in it. -->
+  <link name="tray_link">
+    <xacro:box_inertia m="0.2" x="0.14" y="0.16" z="0.05"/>
+    <collision><origin xyz="0 0 0.004"/><geometry><box size="0.14 0.16 0.008"/></geometry></collision>
+    <collision><origin xyz="0.068 0 0.028"/><geometry><box size="0.006 0.16 0.05"/></geometry></collision>
+    <collision><origin xyz="-0.068 0 0.028"/><geometry><box size="0.006 0.16 0.05"/></geometry></collision>
+    <collision><origin xyz="0 0.077 0.028"/><geometry><box size="0.14 0.006 0.05"/></geometry></collision>
+    <collision><origin xyz="0 -0.077 0.028"/><geometry><box size="0.14 0.006 0.05"/></geometry></collision>
+    <visual name="tray_floor_v"><origin xyz="0 0 0.004"/><geometry><box size="0.14 0.16 0.008"/></geometry><material name="grey"/></visual>
+    <visual name="tray_front_v"><origin xyz="0.068 0 0.035"/><geometry><box size="0.006 0.168 0.07"/></geometry><material name="pink"/></visual>
+    <visual name="tray_l_v"><origin xyz="0 0.077 0.025"/><geometry><box size="0.14 0.006 0.045"/></geometry><material name="white"/></visual>
+    <visual name="tray_r_v"><origin xyz="0 -0.077 0.025"/><geometry><box size="0.14 0.006 0.045"/></geometry><material name="white"/></visual>
+    <visual name="tray_handle"><origin xyz="0.073 0 0.045"/><geometry><box size="0.006 0.06 0.008"/></geometry><material name="dark"/></visual>
+    <!-- load cell plate -->
+    <visual name="load_cell"><origin xyz="0 0 0.009"/><geometry><box size="0.10 0.10 0.002"/></geometry><material name="dark"/></visual>
+  </link>
+  <joint name="tray_joint" type="prismatic">
+    <parent link="body_link"/><child link="tray_link"/>
+    <origin xyz="0.064 0 0.012"/>
+    <axis xyz="1 0 0"/>
+    <!-- limits here and on the beacon, arm and fingers keep a margin beyond every commanded position:
+         a joint commanded exactly onto its hard stop sticks there -->
+    <limit lower="-0.005" upper="0.13" effort="50" velocity="0.08"/>
+  </joint>
+
+  <!-- emergency beacon: pops up behind the head in Code Blue -->
+  <link name="beacon_link">
+    <xacro:cyl_inertia m="0.05" r="0.02" h="0.06"/>
+    <visual name="beacon_post"><origin xyz="0 0 0.01"/><geometry><cylinder radius="0.008" length="0.06"/></geometry><material name="grey"/></visual>
+    <visual name="beacon_dome"><origin xyz="0 0 0.045"/><geometry><sphere radius="0.022"/></geometry><material name="red"/></visual>
+  </link>
+  <joint name="beacon_joint" type="prismatic">
+    <parent link="body_link"/><child link="beacon_link"/>
+    <origin xyz="-0.112 0.07 ${body_h - 0.055}"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.005" upper="0.065" effort="10" velocity="0.2"/>
+  </joint>
+
+  <!-- ================= 4-DOF arm (MG90S class) + parallel gripper ================= -->
+  <link name="arm_base_link">
+    <xacro:cyl_inertia m="0.05" r="0.022" h="0.02"/>
+    <visual><origin xyz="0 0 0.01"/><geometry><cylinder radius="0.022" length="0.02"/></geometry><material name="dark"/></visual>
+  </link>
+  <joint name="arm_mount" type="fixed">
+    <parent link="body_link"/><child link="arm_base_link"/>
+    <origin xyz="0.02 0.112 ${body_h}"/>
+  </joint>
+
+  <link name="arm_yaw_link">
+    <xacro:cyl_inertia m="0.04" r="0.016" h="0.02"/>
+    <visual><origin xyz="0 0 0.01"/><geometry><box size="0.03 0.03 0.02"/></geometry><material name="pink"/></visual>
+  </link>
+  <joint name="arm_j1" type="revolute">
+    <parent link="arm_base_link"/><child link="arm_yaw_link"/>
+    <origin xyz="0 0 0.02"/><axis xyz="0 0 1"/>
+    <limit lower="${-PI - 0.06}" upper="${PI + 0.06}" effort="5" velocity="2.0"/>
+  </joint>
+
+  <link name="arm_upper_link">
+    <xacro:box_inertia m="0.04" x="${arm_l1}" y="0.02" z="0.02"/>
+    <visual><origin xyz="${arm_l1/2} 0 0"/><geometry><box size="${arm_l1} 0.018 0.018"/></geometry><material name="white"/></visual>
+    <visual name="shoulder_servo"><origin rpy="${PI/2} 0 0"/><geometry><cylinder radius="0.013" length="0.026"/></geometry><material name="dark"/></visual>
+  </link>
+  <joint name="arm_j2" type="revolute">
+    <parent link="arm_yaw_link"/><child link="arm_upper_link"/>
+    <origin xyz="0 0 0.02"/><axis xyz="0 1 0"/>
+    <limit lower="-1.8" upper="1.8" effort="5" velocity="2.0"/>
+  </joint>
+
+  <link name="arm_fore_link">
+    <xacro:box_inertia m="0.03" x="${arm_l2}" y="0.018" z="0.018"/>
+    <visual><origin xyz="${arm_l2/2} 0 0"/><geometry><box size="${arm_l2} 0.016 0.016"/></geometry><material name="white"/></visual>
+    <visual name="elbow_servo"><origin rpy="${PI/2} 0 0"/><geometry><cylinder radius="0.012" length="0.024"/></geometry><material name="dark"/></visual>
+  </link>
+  <joint name="arm_j3" type="revolute">
+    <parent link="arm_upper_link"/><child link="arm_fore_link"/>
+    <origin xyz="${arm_l1} 0 0"/><axis xyz="0 1 0"/>
+    <!-- lower limit must stay below the stow pose (-2.85): a joint driven into its stop sticks there -->
+    <limit lower="-2.9" upper="2.8" effort="5" velocity="2.0"/>
+  </joint>
+
+  <link name="arm_hand_link">
+    <xacro:box_inertia m="0.02" x="0.02" y="0.04" z="0.015"/>
+    <visual name="wrist_servo"><origin rpy="${PI/2} 0 0"/><geometry><cylinder radius="0.01" length="0.022"/></geometry><material name="dark"/></visual>
+    <visual name="palm"><origin xyz="0.012 0 0"/><geometry><box size="0.012 0.044 0.016"/></geometry><material name="pink_dark"/></visual>
+  </link>
+  <joint name="arm_j4" type="revolute">
+    <parent link="arm_fore_link"/><child link="arm_hand_link"/>
+    <origin xyz="${arm_l2} 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-2.2" upper="2.2" effort="5" velocity="2.0"/>
+  </joint>
+
+  <!-- gripper TCP frame: midpoint between fingertips -->
+  <link name="gripper_tcp"/>
+  <joint name="tcp_joint" type="fixed">
+    <parent link="arm_hand_link"/><child link="gripper_tcp"/>
+    <origin xyz="${arm_l3} 0 0"/>
+  </joint>
+
+  <xacro:macro name="finger" params="side s">
+    <link name="finger_${side}">
+      <xacro:box_inertia m="0.005" x="0.025" y="0.005" z="0.012"/>
+      <visual><origin xyz="0.012 0 0"/><geometry><box size="0.026 0.004 0.012"/></geometry><material name="grey"/></visual>
+    </link>
+    <joint name="finger_${side}_joint" type="prismatic">
+      <parent link="arm_hand_link"/><child link="finger_${side}"/>
+      <origin xyz="0.016 ${s*0.004} 0"/>
+      <axis xyz="0 ${s} 0"/>
+      <limit lower="0.0" upper="0.023" effort="5" velocity="0.1"/>
+    </joint>
+  </xacro:macro>
+  <xacro:finger side="l" s="1"/>
+  <xacro:finger side="r" s="-1"/>
+
+  <!-- ================= neck + head (perception & interaction tier) ================= -->
+  <link name="neck_link">
+    <xacro:cyl_inertia m="0.05" r="0.03" h="${neck_h}"/>
+    <visual><origin xyz="0 0 ${neck_h/2}"/><geometry><cylinder radius="0.03" length="${neck_h}"/></geometry><material name="dark"/></visual>
+  </link>
+  <joint name="neck_mount" type="fixed">
+    <parent link="body_link"/><child link="neck_link"/>
+    <origin xyz="0.0 -0.01 ${body_h}"/>
+  </joint>
+
+  <link name="head_link">
+    <xacro:box_inertia m="0.4" x="0.17" y="0.20" z="${head_h}"/>
+    <visual name="head_shell"><origin xyz="0 0 ${head_h/2}"/><geometry><box size="0.17 0.20 ${head_h}"/></geometry><material name="pink"/></visual>
+    <visual name="head_cap"><origin xyz="0 0 ${head_h}"/><geometry><box size="0.15 0.18 0.006"/></geometry><material name="white"/></visual>
+    <!-- 5 inch IPS face display -->
+    <visual name="face_screen"><origin xyz="0.0855 0 0.032"/><geometry><box size="0.002 0.12 0.05"/></geometry><material name="screen"/></visual>
+    <visual name="eye_l"><origin xyz="0.0868 0.025 0.038" rpy="0 ${PI/2} 0"/><geometry><cylinder radius="0.008" length="0.001"/></geometry><material name="eye"/></visual>
+    <visual name="eye_r"><origin xyz="0.0868 -0.025 0.038" rpy="0 ${PI/2} 0"/><geometry><cylinder radius="0.008" length="0.001"/></geometry><material name="eye"/></visual>
+    <visual name="smile"><origin xyz="0.0868 0 0.021"/><geometry><box size="0.001 0.03 0.004"/></geometry><material name="eye"/></visual>
+    <!-- ReSpeaker mic ring -->
+    <visual name="mic_ring"><origin xyz="-0.05 0 ${head_h + 0.004}"/><geometry><cylinder radius="0.018" length="0.003"/></geometry><material name="dark"/></visual>
+  </link>
+  <joint name="neck_joint" type="revolute">
+    <parent link="neck_link"/><child link="head_link"/>
+    <origin xyz="0 0 ${neck_h}"/><axis xyz="0 0 1"/>
+    <limit lower="${-PI/2}" upper="${PI/2}" effort="5" velocity="1.5"/>
+  </joint>
+
+  <!-- RealSense-style depth camera bar above the face -->
+  <link name="camera_link">
+    <visual name="rs_bar"><geometry><box size="0.012 0.09 0.014"/></geometry><material name="dark"/></visual>
+    <visual name="rs_lens"><origin xyz="0.0065 0 0" rpy="0 ${PI/2} 0"/><geometry><cylinder radius="0.004" length="0.001"/></geometry><material name="grey"/></visual>
+  </link>
+  <joint name="camera_joint" type="fixed">
+    <parent link="head_link"/><child link="camera_link"/>
+    <origin xyz="0.091 0 0.064"/>
+  </joint>
+
+  <!-- RPLIDAR A3 puck on top of the head -->
+  <link name="lidar_link">
+    <visual name="lidar_base"><origin xyz="0 0 -0.012"/><geometry><cylinder radius="0.038" length="0.014"/></geometry><material name="dark"/></visual>
+    <visual name="lidar_top"><origin xyz="0 0 0.004"/><geometry><cylinder radius="0.033" length="0.018"/></geometry><material name="grey"/></visual>
+  </link>
+  <joint name="lidar_joint" type="fixed">
+    <parent link="head_link"/><child link="lidar_link"/>
+    <origin xyz="0.0 0 ${head_h + 0.022}"/>
+  </joint>
+
+  <link name="imu_link"/>
+  <joint name="imu_joint" type="fixed">
+    <parent link="body_link"/><child link="imu_link"/>
+    <origin xyz="0 0 0.02"/>
+  </joint>
+
+  <!-- ================================================================== -->
+  <!-- ======================  Gazebo Harmonic  ========================== -->
+  <!-- ================================================================== -->
+
+  <gazebo reference="base_link">
+    <mu1>0.0</mu1><mu2>0.0</mu2>
+    <!-- UV-C glow under the chassis -->
+    <light name="uvc_light" type="spot">
+      <pose>0 0 0.012 0 0 0</pose>
+      <diffuse>0.55 0.25 1.0 1</diffuse>
+      <specular>0.1 0.0 0.2 1</specular>
+      <attenuation><range>0.6</range><constant>0.2</constant><linear>0.5</linear><quadratic>2.0</quadratic></attenuation>
+      <direction>0 0 -1</direction>
+      <spot><inner_angle>1.2</inner_angle><outer_angle>1.5</outer_angle><falloff>1.0</falloff></spot>
+      <cast_shadows>false</cast_shadows>
+    </light>
+    <sensor name="imu" type="imu">
+      <gz_frame_id>imu_link</gz_frame_id>
+      <always_on>true</always_on><update_rate>50</update_rate><topic>/imu</topic>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="tray_link">
+    <mu1>1.2</mu1><mu2>1.2</mu2>
+  </gazebo>
+
+  <gazebo reference="lidar_link">
+    <sensor name="rplidar_a3" type="gpu_lidar">
+      <gz_frame_id>lidar_link</gz_frame_id>
+      <topic>/scan</topic>
+      <update_rate>10</update_rate>
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <lidar>
+        <scan><horizontal><samples>720</samples><resolution>1</resolution>
+          <min_angle>${-PI}</min_angle><max_angle>${PI}</max_angle></horizontal></scan>
+        <range><min>0.20</min><max>10.0</max><resolution>0.01</resolution></range>
+        <noise><type>gaussian</type><mean>0</mean><stddev>0.005</stddev></noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="camera_link">
+    <sensor name="realsense" type="rgbd_camera">
+      <gz_frame_id>camera_link</gz_frame_id>
+      <topic>/camera</topic>
+      <update_rate>15</update_rate>
+      <always_on>true</always_on>
+      <camera>
+        <horizontal_fov>1.5184</horizontal_fov>   <!-- 87 deg, D435 depth FOV -->
+        <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+        <clip><near>0.1</near><far>30</far></clip>
+        <depth_camera><clip><near>0.2</near><far>10</far></clip></depth_camera>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <gazebo>
+    <!-- holonomic base: applies cmd_vel (vx, vy, wz) directly to the model -->
+    <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl">
+      <topic>/cmd_vel</topic>
+    </plugin>
+
+    <!-- ground-truth odometry + odom->base_link TF -->
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <odom_topic>/odom</odom_topic>
+      <tf_topic>/tf_odom</tf_topic>
+      <odom_publish_frequency>30</odom_publish_frequency>
+      <dimensions>2</dimensions>
+    </plugin>
+
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/joint_states</topic>
+    </plugin>
+
+    <!-- wheel spin (visual) - driven by chansi_mission/mecanum_kinematics from cmd_vel -->
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>wheel_fl_joint</joint_name><topic>/chansi/wheel_fl/cmd</topic><initial_velocity>0</initial_velocity>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>wheel_fr_joint</joint_name><topic>/chansi/wheel_fr/cmd</topic><initial_velocity>0</initial_velocity>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>wheel_rl_joint</joint_name><topic>/chansi/wheel_rl/cmd</topic><initial_velocity>0</initial_velocity>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>wheel_rr_joint</joint_name><topic>/chansi/wheel_rr/cmd</topic><initial_velocity>0</initial_velocity>
+    </plugin>
+
+    <!-- position-controlled joints; smooth trajectories are generated in software -->
+    <xacro:macro name="pos_ctrl" params="joint init:=0 vmax:=3">
+      <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+        <joint_name>${joint}</joint_name>
+        <topic>/chansi/${joint}/cmd</topic>
+        <use_velocity_commands>true</use_velocity_commands>
+        <p_gain>8</p_gain><i_gain>0</i_gain><d_gain>0</d_gain>
+        <cmd_max>${vmax}</cmd_max><cmd_min>${-vmax}</cmd_min>
+        <initial_position>${init}</initial_position>
+      </plugin>
+    </xacro:macro>
+    <xacro:pos_ctrl joint="neck_joint"/>
+    <xacro:pos_ctrl joint="tray_joint"/>
+    <!-- keep vmax below the joint's velocity limit (0.2): once the beacon saturates at that limit on
+         the way down it ignores its commands, runs onto the lower stop and stays there -->
+    <xacro:pos_ctrl joint="beacon_joint" vmax="0.18"/>
+    <xacro:pos_ctrl joint="arm_j1" init="${PI}"/>
+    <xacro:pos_ctrl joint="arm_j2" init="0.22"/>
+    <xacro:pos_ctrl joint="arm_j3" init="-2.85"/>
+    <xacro:pos_ctrl joint="arm_j4" init="1.2"/>
+    <xacro:pos_ctrl joint="finger_l_joint" init="0.018"/>
+    <xacro:pos_ctrl joint="finger_r_joint" init="0.018"/>
+
+    <!-- medicine cup handling: when a model called "med_cup" is spawned it is fixed to the hand;
+         publishing on chansi/cup/detach releases it into the drawer -->
+    <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+      <parent_link>arm_hand_link</parent_link>
+      <child_model>med_cup</child_model>
+      <child_link>link</child_link>
+      <detach_topic>/chansi/cup/detach</detach_topic>
+      <attach_topic>/chansi/cup/attach</attach_topic>
+      <suppress_child_warning>true</suppress_child_warning>
+    </plugin>
+  </gazebo>
+</robot>

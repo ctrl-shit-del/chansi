@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>chansi_bringup</name>
+  <version>0.1.0</version>
+  <description>Launch files, ROS-Gazebo bridge, Nav2 and RViz config for the CHANSI simulation</description>
+  <maintainer email="noreply@example.com">CHANSI team</maintainer>
+  <license>Proprietary</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>chansi_description</exec_depend>
+  <exec_depend>chansi_gazebo</exec_depend>
+  <exec_depend>chansi_mission</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>nav2_map_server</exec_depend>
+  <exec_depend>nav2_amcl</exec_depend>
+  <exec_depend>nav2_controller</exec_depend>
+  <exec_depend>nav2_planner</exec_depend>
+  <exec_depend>nav2_behaviors</exec_depend>
+  <exec_depend>nav2_bt_navigator</exec_depend>
+  <exec_depend>nav2_velocity_smoother</exec_depend>
+  <exec_depend>nav2_lifecycle_manager</exec_depend>
+  <exec_depend>nav2_mppi_controller</exec_depend>
+  <exec_depend>nav2_navfn_planner</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>rviz_2d_overlay_plugins</exec_depend>
+  <exec_depend>teleop_twist_keyboard</exec_depend>
+
+  <export><build_type>ament_cmake</build_type></export>
+</package>

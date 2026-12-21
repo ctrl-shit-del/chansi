@@ -1,0 +1,10 @@
+build/
+install/
+log/
+__pycache__/
+*.pyc
+# AI-assistant working files - never commit
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.cursor/

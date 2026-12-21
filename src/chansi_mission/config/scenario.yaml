@@ -1,0 +1,58 @@
+# CHANSI demo scenario: places, patients and orders. All poses in the map frame
+# (== Gazebo world frame). yaw in radians. Keep in sync with chansi_gazebo/tools/gen_hospital.py.
+
+dock:            {x: -11.25, y: -6.55, yaw: 1.5708}     # spawn pose, back on the charging pad
+dock_approach:   {x: -11.25, y: -5.30, yaw: 1.5708}
+
+pharmacy_approach: {x: -11.25, y: 4.05, yaw: 1.5708}
+pharmacy_port:     {x: -11.25, y: 4.585, yaw: 1.5708}   # front 2 cm from the dispensing station
+pharmacy_backoff:  {x: -11.25, y: 4.30, yaw: 1.5708}
+# cup pick-up point on the station, in base_link when parked at pharmacy_port
+station_grasp_base: [0.20, 0.06, 0.237]
+# cup drop point inside the extended drawer, in base_link
+drawer_place_base:  [0.18, 0.03, 0.157]
+
+ward_b_approach: {x: 2.90, y: 5.20, yaw: 3.1416}        # then strafe sideways to the bedside
+ward_b_bedside:  {x: 2.67, y: 6.40, yaw: 3.1416}
+
+icu_approach:    {x: 11.25, y: 4.40, yaw: 1.5708}
+
+evac_junction:   {x: -0.5, y: 0.0, yaw: 3.1416}
+exits:
+  A: {x: -14.6, y: 0.0}
+  B: {x: 14.6, y: 0.0}
+fire: {x: 12.5, y: -0.4, radius: 2.5}
+
+code_blue_standoff: 0.75     # m from the patient's centre line
+
+# rPPG / thermal "camera vitals" model
+vitals:
+  max_range: 4.5             # m
+  dwell_to_lock: 1.5         # s a face must stay in view before HR/SpO2 lock
+  hr_critical_low: 40
+  hr_critical_high: 150
+  spo2_critical: 85
+
+patients:
+  - {id: MRN-2031, name: R. Iyer,    x: -5.60, y: 7.65, hr: 78,  spo2: 97, temp: 36.8}
+  - {id: MRN-2032, name: S. Khan,    x: -1.90, y: 7.65, hr: 84,  spo2: 96, temp: 37.4}
+  - {id: MRN-2047, name: A. Rao,     x: 1.90,  y: 7.65, hr: 72,  spo2: 98, temp: 36.9}
+  - {id: MRN-2048, name: M. Das,     x: 5.60,  y: 7.65, hr: 91,  spo2: 95, temp: 37.9}
+  - {id: MRN-1102, name: ICU Bed 1,  x: 11.25, y: 7.65, hr: 104, spo2: 93, temp: 38.2}
+  - {id: MRN-2055, name: K. Menon,   x: 1.90,  y: -7.65, hr: 69, spo2: 98, temp: 36.6}
+  - {id: MRN-2056, name: T. Paul,    x: 5.60,  y: -7.65, hr: 75, spo2: 97, temp: 36.7}
+  - {id: MRN-3001, name: Isolation,  x: 11.25, y: -7.65, hr: 96, spo2: 94, temp: 38.6}
+  # collapsed visitor in the corridor - triggers the Code Blue interrupt
+  - {id: VIS-0193, name: Visitor (unregistered), x: 6.72, y: 0.95, hr: 34, spo2: 81, temp: 35.9, collapsed: true}
+
+order:                       # the delivery task the robot runs
+  id: RX-55012
+  patient: MRN-2047
+  drug: Paracetamol 500 mg x1
+  dose_weight_g: 48.0        # cup + tablet, as seen by the load cell
+  tolerance: 0.05            # +-5 %
+
+uvc:
+  target_dose: 10.0          # mJ/cm^2 per pass
+  max_irradiance: 20.0       # mW/cm^2
+  footprint: [0.20, 0.16]    # m, UV array under the chassis
