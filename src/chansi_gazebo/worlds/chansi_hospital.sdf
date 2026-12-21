@@ -472,6 +472,7 @@
 <include>
   <uri>file:///run/media/mystic/ROS2/chansi/src/chansi_description/models/chansi</uri>
   <name>chansi_test</name>
+  <pose>4 0 0 0 0 0</pose>
 </include>
 
 </world>

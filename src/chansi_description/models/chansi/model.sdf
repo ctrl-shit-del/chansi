@@ -8,7 +8,7 @@
     <!-- BASE -->
     <link name="base_link">
 
-      <pose>0 0 0.10 0 0 0</pose>
+      <pose>0 0 0.15 0 0 0</pose>
 
       <inertial>
         <mass>10</mass>
@@ -34,6 +34,253 @@
           </box>
         </geometry>
       </visual>
+      <!-- ELECTRONICS BODY -->
+<visual name="electronics_body">
+  <pose>0 0 0.14 0 0 0</pose>
+
+  <geometry>
+    <box>
+      <size>0.32 0.24 0.18</size>
+    </box>
+  </geometry>
+
+  <material>
+    <ambient>0.55 0.40 0.40 1</ambient>
+    <diffuse>0.55 0.40 0.40 1</diffuse>
+  </material>
+</visual>
+
+<!-- HEAD UNIT -->
+<visual name="head_unit">
+  <pose>0 0 0.30 0 0 0</pose>
+
+  <geometry>
+    <box>
+      <size>0.22 0.18 0.12</size>
+    </box>
+  </geometry>
+
+  <material>
+    <ambient>0.65 0.50 0.50 1</ambient>
+    <diffuse>0.65 0.50 0.50 1</diffuse>
+  </material>
+</visual>
+
+<!-- SCREEN -->
+<visual name="screen">
+  <pose>0.111 0 0.29 1.5708 0 0</pose>
+
+  <geometry>
+    <box>
+      <size>0.12 0.01 0.08</size>
+    </box>
+  </geometry>
+
+  <material>
+    <ambient>0.05 0.05 0.05 1</ambient>
+    <diffuse>0.05 0.05 0.05 1</diffuse>
+  </material>
+</visual>
+
+<!-- LEFT EYE -->
+<visual name="eye_left">
+  <pose>0.112 0.03 0.33 0 0 0</pose>
+
+  <geometry>
+    <sphere>
+      <radius>0.008</radius>
+    </sphere>
+  </geometry>
+
+  <material>
+    <ambient>0 0 0 1</ambient>
+    <diffuse>0 0 0 1</diffuse>
+  </material>
+</visual>
+
+<!-- RIGHT EYE -->
+<visual name="eye_right">
+  <pose>0.112 -0.03 0.33 0 0 0</pose>
+
+  <geometry>
+    <sphere>
+      <radius>0.008</radius>
+    </sphere>
+  </geometry>
+
+  <material>
+    <ambient>0 0 0 1</ambient>
+    <diffuse>0 0 0 1</diffuse>
+  </material>
+</visual>
+
+<!-- LIDAR -->
+<visual name="lidar_visual">
+  <pose>0 0 0.39 0 0 0</pose>
+
+  <geometry>
+    <cylinder>
+      <radius>0.055</radius>
+      <length>0.04</length>
+    </cylinder>
+  </geometry>
+
+  <material>
+    <ambient>0.60 0.50 0.50 1</ambient>
+    <diffuse>0.60 0.50 0.50 1</diffuse>
+  </material>
+</visual>
+<sensor name="lidar" type="gpu_lidar">
+
+  <pose>0 0 0.39 0 0 0</pose>
+
+  <update_rate>10</update_rate>
+
+  <topic>/scan</topic>
+
+  <ray>
+
+    <scan>
+      <horizontal>
+        <samples>720</samples>
+        <resolution>1</resolution>
+        <min_angle>-3.14159</min_angle>
+        <max_angle>3.14159</max_angle>
+      </horizontal>
+    </scan>
+
+    <range>
+      <min>0.10</min>
+      <max>12.0</max>
+      <resolution>0.01</resolution>
+    </range>
+
+  </ray>
+
+  <always_on>true</always_on>
+
+  <visualize>true</visualize>
+
+</sensor>
+
+<!-- LEFT STATUS LIGHT -->
+<visual name="green_status">
+  <pose>0.05 0.10 0.23 0 0 0</pose>
+
+  <geometry>
+    <box>
+      <size>0.03 0.01 0.01</size>
+    </box>
+  </geometry>
+
+  <material>
+    <ambient>0 1 0 1</ambient>
+    <diffuse>0 1 0 1</diffuse>
+  </material>
+</visual>
+
+<!-- RIGHT STATUS LIGHT -->
+<visual name="red_status">
+  <pose>0.05 -0.10 0.23 0 0 0</pose>
+
+  <geometry>
+    <box>
+      <size>0.03 0.01 0.01</size>
+    </box>
+  </geometry>
+
+  <material>
+    <ambient>1 0 0 1</ambient>
+    <diffuse>1 0 0 1</diffuse>
+  </material>
+</visual>
+<visual name="neck">
+  <pose>0 0 0.22 0 0 0</pose>
+
+  <geometry>
+    <cylinder>
+      <radius>0.03</radius>
+      <length>0.12</length>
+    </cylinder>
+  </geometry>
+
+  <material>
+    <ambient>0.55 0.40 0.40 1</ambient>
+    <diffuse>0.55 0.40 0.40 1</diffuse>
+  </material>
+</visual>
+<visual name="camera_bar">
+
+  <pose>0.115 0 0.33 0 0 0</pose>
+
+  <geometry>
+    <box>
+      <size>0.02 0.12 0.025</size>
+    </box>
+  </geometry>
+
+  <material>
+    <ambient>0.1 0.1 0.1 1</ambient>
+    <diffuse>0.1 0.1 0.1 1</diffuse>
+  </material>
+
+</visual>
+<visual name="cam1">
+  <pose>0.126 0.04 0.33 0 0 0</pose>
+  <geometry>
+    <sphere>
+      <radius>0.008</radius>
+    </sphere>
+  </geometry>
+</visual>
+
+<visual name="cam2">
+  <pose>0.126 0.00 0.33 0 0 0</pose>
+  <geometry>
+    <sphere>
+      <radius>0.008</radius>
+    </sphere>
+  </geometry>
+</visual>
+<sensor name="rgb_camera" type="camera">
+
+  <pose>0.126 0 0.33 0 0 0</pose>
+
+  <update_rate>30</update_rate>
+
+  <topic>/camera/image</topic>
+
+  <camera>
+
+    <horizontal_fov>1.396</horizontal_fov>
+
+    <image>
+      <width>640</width>
+      <height>480</height>
+      <format>R8G8B8</format>
+    </image>
+
+    <clip>
+      <near>0.1</near>
+      <far>50</far>
+    </clip>
+
+  </camera>
+
+  <always_on>true</always_on>
+  <visualize>true</visualize>
+
+</sensor>
+
+<visual name="cam3">
+  <pose>0.126 -0.04 0.33 0 0 0</pose>
+  <geometry>
+    <sphere>
+      <radius>0.008</radius>
+    </sphere>
+  </geometry>
+</visual>
+
 
     </link>
 
@@ -201,7 +448,7 @@
   <parent>base_link</parent>
   <child>wheel_rl</child>
   <axis>
-    <xyz>0 0 1</xyz>>
+    <xyz>0 0 1</xyz>
     <limit>
       <lower>-1000000</lower>
       <upper>1000000</upper>
